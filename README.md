@@ -1,6 +1,6 @@
-# Tema IA 5 – Etapa 2
+# Tema IA 5 – Etapa 3
 
-Problema 1: optimizarea semafoarelor prin simularea cozilor.
+Ambele probleme: semafoare si amplasarea statiilor electrice.
 
 ```sh
 python3 -m venv .venv

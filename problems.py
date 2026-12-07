@@ -33,3 +33,27 @@ class Traffic:
         fitness = delay/total + .2*peak + 600*residual/total
         return {'fitness':float(fitness),'delay':float(delay/total),'peak':float(peak),'residual':float(residual),'exited':float(exited),'arrivals':int(total),'trace':trace} if details else float(fitness)
 
+class Charging:
+    name = 'Statii electrice'
+    bounds = [(0,10)]*6
+    baseline = np.array([2.,2.,5.,5.,8.,8.])
+    def __init__(self, scenario='normal', seed=123):
+        rng = np.random.default_rng(seed)
+        centers = np.array([[2,7],[7,2],[8,8],[4,4]])
+        self.points = np.clip(np.repeat(centers,12,axis=0)+rng.normal(0,.85,(48,2)),0,10)
+        self.demand = rng.integers(2,10,48)*(1.2 if scenario=='varf' else 1.)
+        self.capacity = 110.
+        self.scenario = scenario
+    def evaluate(self,x,details=False):
+        stations = np.asarray(x).reshape(3,2)
+        dist = np.abs(self.points[:,None,:]-stations[None,:,:]).sum(axis=2)
+        nearest = dist.argmin(axis=1); d = dist.min(axis=1)
+        loads = np.bincount(nearest,weights=self.demand,minlength=3)
+        overload = np.maximum(loads-self.capacity,0).sum()
+        uncovered = self.demand[d>3.5].sum()
+        cost = (15+20*np.exp(-((stations-5)**2).sum(axis=1)/8)).sum()
+        separation = np.linalg.norm(stations[:,None]-stations[None,:],axis=2)
+        crowd = np.maximum(1-separation[np.triu_indices(3,1)],0).sum()
+        travel = np.dot(d,self.demand)/self.demand.sum()
+        fitness = travel + 20*overload/self.demand.sum()+4*uncovered/self.demand.sum()+cost/100+3*crowd
+        return {'fitness':float(fitness),'travel':float(travel),'overload':float(overload),'uncovered':float(uncovered),'cost':float(cost),'loads':loads.tolist(),'nearest':nearest.tolist()} if details else float(fitness)
