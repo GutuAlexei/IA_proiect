@@ -1,0 +1,11 @@
+test_charging_conservation (test_project.Tests.test_charging_conservation) ... ok
+test_de (test_project.Tests.test_de) ... ok
+test_invalid (test_project.Tests.test_invalid) ... ok
+test_reproducibility (test_project.Tests.test_reproducibility) ... ok
+test_traffic_conservation (test_project.Tests.test_traffic_conservation) ... ok
+test_traffic_determinism (test_project.Tests.test_traffic_determinism) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.047s
+
+OK
